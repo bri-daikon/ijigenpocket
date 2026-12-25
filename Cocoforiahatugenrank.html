@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>ココフォリアログ発言数ランキング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#fff7f3;
+    --card:#ffffff;
+    --ink:#5b4a52;
+    --ink-soft:#8a7580;
+    --pink:#f7a8b8;
+    --pink-deep:#e97a93;
+    --pink-soft:#ffe3ea;
+    --cream:#fff3d9;
+    --mint:#bfe8d2;
+    --mint-deep:#5dbb8f;
+    --sky:#bfe3f7;
+    --sky-deep:#5aa7d6;
+    --lav:#e3d7f7;
+    --line:#f3d9e0;
+    --gold:#f6c453;
+    --silver:#c9d4dd;
+    --bronze:#e0a37e;
+    --shadow:0 6px 24px rgba(233,122,147,.13);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(560px 320px at 8% -60px, #ffe3ea 0%, transparent 70%),
+      radial-gradient(520px 300px at 96% 0%, #dff3e8 0%, transparent 70%),
+      radial-gradient(640px 360px at 50% 108%, #e2f1fc 0%, transparent 70%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+  h1{font-size:clamp(22px,4.6vw,32px);font-weight:800;margin:6px 0 6px;letter-spacing:.02em}
+  h1 .accent{color:var(--pink-deep)}
+  .lead{margin:0 0 18px;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .card h2{font-size:17px;font-weight:800;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card .sub{font-size:12.5px;color:var(--ink-soft);line-height:1.65;margin:0 0 12px}
+
+  /* drop zone */
+  .dropzone{
+    border:2.5px dashed var(--pink);border-radius:var(--radius);
+    background:linear-gradient(180deg,#fffafd,#fff5f7);
+    padding:30px 18px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s,transform .15s;
+  }
+  .dropzone:hover{background:#fff0f4}
+  .dropzone.dragging{background:var(--pink-soft);border-color:var(--pink-deep);transform:scale(1.01)}
+  .dropzone .big{font-size:19px;font-weight:800;margin:8px 0 4px}
+  .dropzone .small{font-size:13px;color:var(--ink-soft);line-height:1.7;margin:0}
+  .dropzone .icon{font-size:40px;line-height:1}
+  .btn{
+    appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:700;
+    border-radius:999px;padding:10px 18px;font-size:14px;min-height:42px;
+    background:var(--pink-deep);color:#fff;box-shadow:0 4px 14px rgba(233,122,147,.35);
+    transition:transform .1s,filter .1s;
+  }
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:scale(.97)}
+  .btn.sub{background:#fff;color:var(--pink-deep);border:2px solid var(--pink);box-shadow:none}
+  .btn.mint{background:var(--mint-deep);box-shadow:0 4px 14px rgba(93,187,143,.35)}
+  .btn.sky{background:var(--sky-deep);box-shadow:0 4px 14px rgba(90,167,214,.35)}
+  .btn.small{padding:7px 14px;font-size:12.5px;min-height:38px}
+  .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .privacy{font-size:12.5px;color:var(--ink-soft);margin:12px 2px 0;line-height:1.7}
+  .privacy b{color:var(--mint-deep)}
+
+  .status{margin-top:14px;font-size:14px;line-height:1.7;display:none}
+  .status.show{display:block}
+  .status.error{background:#ffe9e9;border:1.5px solid #f3b8b8;color:#a33;border-radius:14px;padding:12px 16px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .stat{flex:1 1 120px;background:linear-gradient(180deg,#fff,#fff8fa);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center}
+  .stat .num{font-size:24px;font-weight:800;color:var(--pink-deep)}
+  .stat .lbl{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .files{font-size:12.5px;color:var(--ink-soft);margin-top:10px;line-height:1.7;word-break:break-all}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media(min-width:860px){.grid{grid-template-columns:1.25fr 1fr}}
+  .hidden{display:none !important}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+  .search{width:100%;font-family:inherit;font-size:14px;padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fffafd;color:var(--ink);min-height:42px}
+  .search:focus{outline:2px solid var(--pink);outline-offset:1px}
+  .speaker-list{max-height:520px;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:8px}
+  .speaker{
+    border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;background:#fff;
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+  }
+  .speaker.off{opacity:.55;background:#faf5f7}
+  .speaker label.chk{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:38px;flex:1 1 180px;min-width:0;padding:2px 0}
+  .speaker input[type=checkbox],.tabitem input[type=checkbox],.opt input[type=checkbox]{
+    width:21px;height:21px;accent-color:var(--pink-deep);flex:none;cursor:pointer;margin:0;
+  }
+  .dot{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid rgba(0,0,0,.18)}
+  .sname{font-weight:700;font-size:14.5px;word-break:break-all}
+  .scount{font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+  .badge{font-size:11px;font-weight:700;border-radius:999px;padding:2.5px 9px;white-space:nowrap}
+  .badge.reason{background:var(--lav);color:#6d55a3}
+  .badge.suggest{background:var(--cream);color:#9a7414}
+  .merge{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);flex:1 1 190px}
+  .merge input{
+    font-family:inherit;font-size:13px;padding:7px 10px;border:1.5px solid var(--line);
+    border-radius:999px;background:#fffafd;color:var(--ink);min-height:38px;width:150px;flex:1;min-width:90px;
+  }
+  .merge input:focus{outline:2px solid var(--sky);outline-offset:1px}
+
+  .tab-list{display:flex;flex-direction:column;gap:8px}
+  .tabitem{
+    display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);border-radius:14px;
+    padding:6px 12px;cursor:pointer;min-height:44px;background:#fff;
+  }
+  .tabitem.off{opacity:.55;background:#faf5f7}
+  .tabitem .tname{font-weight:700;font-size:14px}
+  .tabitem .traw{font-size:12px;color:var(--ink-soft)}
+  .tabitem .tcount{margin-left:auto;font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+  .opt{display:flex;align-items:flex-start;gap:9px;cursor:pointer;padding:9px 4px;min-height:44px}
+  .opt .ot{font-weight:700;font-size:14px}
+  .opt .od{font-size:12px;color:var(--ink-soft);line-height:1.6}
+  .opt input{margin-top:2px}
+
+  .results{margin-top:16px;display:flex;flex-direction:column;gap:16px}
+  .rank-list{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+  .rank-row{
+    display:grid;grid-template-columns:38px 16px minmax(84px,1.1fr) 2fr auto;
+    align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:#fffafd;border:1.5px solid #f8e6ec;
+  }
+  .rank-num{
+    width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;background:var(--pink-soft);color:var(--pink-deep);
+  }
+  .rank-num.r1{background:var(--gold);color:#fff}
+  .rank-num.r2{background:var(--silver);color:#fff}
+  .rank-num.r3{background:var(--bronze);color:#fff}
+  .rank-name{font-weight:700;font-size:14.5px;word-break:break-all;line-height:1.35}
+  .bar-track{height:16px;border-radius:999px;background:#f6e8ed;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;min-width:4px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12);transition:width .35s ease}
+  .rank-val{text-align:right;white-space:nowrap}
+  .rank-val .c{font-weight:800;font-size:16px}
+  .rank-val .p{font-size:12px;color:var(--ink-soft);margin-left:5px}
+  /* per-speaker tab breakdown inside the total ranking */
+  .breakdown{grid-column:1 / -1;margin-left:74px;display:flex;flex-direction:column;gap:6px;padding:2px 0 3px}
+  .stack{display:flex;height:9px;border-radius:999px;overflow:hidden;background:#f6e8ed}
+  .stack span{display:block;height:100%;min-width:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:2px 9px;font-size:11.5px;color:var(--ink-soft);line-height:1.55;white-space:nowrap;
+  }
+  .chip .cdot{width:8px;height:8px;border-radius:50%;flex:none}
+  .chip b{color:var(--ink);font-size:12px}
+  .chip .pct{color:#b394a1}
+  .empty-note{color:var(--ink-soft);font-size:13.5px;padding:14px 4px;line-height:1.7}
+  .tab-ranks{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:860px){.tab-ranks{grid-template-columns:1fr 1fr}}
+  .tab-ranks .rank-row{grid-template-columns:34px 14px minmax(70px,1fr) 1.4fr auto;padding:6px 8px}
+  .tab-ranks .rank-num{width:30px;height:30px;font-size:13.5px}
+  .export-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);background:#5b4a52;color:#fff;font-weight:700;font-size:14px;
+    padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
+    max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.22);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{margin-top:26px;font-size:12px;color:var(--ink-soft);line-height:1.8;text-align:center}
+  @media(max-width:560px){
+    .wrap{padding:14px 12px 48px}
+    .card{padding:15px 13px}
+    .rank-row{grid-template-columns:34px 14px 1fr auto;grid-template-rows:auto auto}
+    .rank-row .bar-track{grid-column:1 / -1;order:5}
+    .breakdown{margin-left:0;order:6}
+    .tab-ranks .rank-row{grid-template-columns:30px 12px 1fr auto}
+    .speaker label.chk{flex-basis:150px}
+    .merge{flex-basis:100%}
+  }
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .card{box-shadow:none;border-color:#e8d5dc;break-inside:avoid}
+    .wrap{max-width:none;padding:0}
+    .tab-ranks{grid-template-columns:1fr 1fr}
+    .bar-fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .rank-num,.dot,.stack span,.chip .cdot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>発言数<span class="accent">ランキング</span> 🎀</h1>
+  <p class="lead">ココフォリアのログを入れると、発言者ごとの合計ランキングを主軸に、各人のタブ内訳を表示します。タブごとのランキングはメインと雑談だけです。KP・GM・システムや、人名らしくない発言者は自動で外します。情報タブとダイスらしい発言も最初から除外します（どちらもあとから入れ直せます）。</p>
+
+  <section class="card no-print" aria-label="ログの読み込み">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="ログファイルを選ぶ">
+      <div class="icon" aria-hidden="true">📜</div>
+      <p class="big">ここにログをドラッグ＆ドロップ</p>
+      <p class="small">クリックしてファイルを選ぶこともできます（複数ファイルOK）<br>対応形式：ココフォリアのHTMLログ／JSON／テキスト（[タブ] 名前 : 本文）</p>
+    </div>
+    <input type="file" id="fileInput" accept=".html,.htm,.json,.txt,text/html,application/json,text/plain" multiple class="hidden" />
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="btn mint" id="sampleBtn">🌸 サンプルで試す</button>
+      <button type="button" class="btn sub hidden" id="clearBtn">読み込んだログを消す</button>
+    </div>
+    <p class="privacy">🔒 ログの処理は<b>このブラウザの中だけ</b>で行います。ファイルが外部に送信されることはありません。</p>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="stats hidden" id="stats"></div>
+    <div class="files hidden" id="fileList"></div>
+  </section>
+
+  <div class="grid hidden" id="controls">
+    <section class="card no-print" aria-label="発言者の取捨選択">
+      <h2>👥 発言者</h2>
+      <p class="sub">チェックを外すとランキングから除きます。紫のバッジは自動で外した理由です。「合算先」に別の発言者名を入れると、その人の発言として数えます（黄色のバッジは合算の提案です。消せば無効になります）。合算先を外すと、まとめて外れます。</p>
+      <div class="toolbar">
+        <button type="button" class="btn small sub" id="includeAllBtn">全員入れる</button>
+        <button type="button" class="btn small sub" id="autoBtn">自動判定に戻す</button>
+      </div>
+      <input type="search" class="search" id="speakerSearch" placeholder="発言者を探す…" aria-label="発言者を探す" />
+      <div class="speaker-list" id="speakerList" style="margin-top:12px"></div>
+      <datalist id="speakerNames"></datalist>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <section class="card no-print" aria-label="タブの取捨選択">
+        <h2>🗂️ タブ</h2>
+        <p class="sub">合計ランキングと各人のタブ内訳は、チェックしたタブだけを数えます。タブごとのランキングはメインと雑談だけです。HOなどのタブはチェックしていれば合計と内訳に含まれますが、「情報（info）」タブと、捨てるタブの「おはらい」「お祓い」は初期で外しています（チェックを入れれば数えられます）。</p>
+        <div class="toolbar">
+          <button type="button" class="btn small sub" id="tabsAllBtn">全タブ入れる</button>
+          <button type="button" class="btn small sub" id="tabsMainBtn">メインだけ</button>
+        </div>
+        <div class="tab-list" id="tabList"></div>
+      </section>
+
+      <section class="card no-print" aria-label="数え方のオプション">
+        <h2>⚙️ 数え方</h2>
+        <label class="opt">
+          <input type="checkbox" id="optEmpty" checked aria-label="空っぽの発言を除く" />
+          <span><span class="ot">空っぽの発言を除く</span><br><span class="od">本文が空白だけの発言は数えません。</span></span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" id="optDice" checked aria-label="ダイスらしい発言を除く" />
+          <span><span class="ot">ダイスらしい発言を除く（推定）</span><br><span class="od">「1D100」「CCB&lt;=」や成功・失敗・クリティカルなどを含む発言を数えません。本文にそれらを書いただけの発言も外れることがあります。初期でONになっています。OFFにするとダイス込みで数え直します。</span></span>
+        </label>
+      </section>
+    </div>
+  </div>
+
+  <div class="results hidden" id="results">
+    <section class="card" aria-label="合計ランキング">
+      <h2>🏆 合計ランキング</h2>
+      <p class="sub" id="totalSub"></p>
+      <div class="rank-list" id="totalRank"></div>
+    </section>
+    <div class="tab-ranks" id="tabRanks"></div>
+    <div class="export-bar no-print">
+      <button type="button" class="btn" id="copyMdBtn">📋 Markdownでコピー</button>
+      <button type="button" class="btn sky" id="csvBtn">💾 CSVを保存</button>
+    </div>
+    <p class="privacy no-print">🖨️ 印刷やPDF保存は、ブラウザの印刷メニューからどうぞ。操作ボタンは印刷に出ません。</p>
+  </div>
+
+  <footer class="no-print">ココフォリアのHTMLログ（all.htmlなど）をそのまま入れられます。複数ファイル入れると合算します。</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ pure helpers (also exercised by tests) ============ */
+
+var TAB_LABELS = { main: "メイン", other: "雑談", info: "情報" };
+function tabLabel(tab) {
+  return TAB_LABELS[tab] ? TAB_LABELS[tab] + "（" + tab + "）" : tab;
+}
+/* Only these two tab kinds get their own ranking; spelling variants included. */
+function tabKind(tab) {
+  var t = String(tab == null ? "" : tab).trim();
+  var low = t.toLowerCase();
+  if (low === "main" || t === "メイン") return "main";
+  if (low === "other" || t === "雑談") return "other";
+  return null;
+}
+/* Tabs used as a throwaway space: excluded by default, re-includable. */
+function isDiscardTab(tab) {
+  return tab === "おはらい" || tab === "お祓い";
+}
+/* The info tab is likewise excluded by default, re-includable. */
+function isInfoTab(tab) {
+  return tab === "info" || tab === "情報";
+}
+function isDefaultExcludedTab(tab) {
+  return isDiscardTab(tab) || isInfoTab(tab);
+}
+
+function normalizeName(name) {
+  return String(name == null ? "" : name).replace(/\s+/g, " ").trim();
+}
+
+/* Generic role / non-human / heading words (not personal names). */
+var ROLE_WORDS = [
+  "男","女","少年","少女","青年","老人","老婆","子供","子ども","お子様","赤ちゃん",
+  "教団員","信者","研究員","料理長","町人","村人","占い師","受付","落語家","客人",
+  "旅人","商人","住人","婦人","紳士","店員","店主","警官","警察官","警備員","運転手",
+  "医者","看護師","先生","教師","生徒","学生","会社員","社員","船員","乗客","観客",
+  "通行人","配達員","郵便配達員","清掃員","作業員","職員","係員","案内人","管理人",
+  "村長","町長","市長","船長","隊長","団長","会長","社長","部長","課長","所長","院長","校長",
+  "作家","画家","歌手","俳優","女優","芸人","職人","農家","漁師","猟師","鍛冶屋","パン屋",
+  "個別","はじめに","あらすじ","概要","注意","メモ","情報","秘匿","導入","結末","後日談"
+];
+var NONHUMAN_WORDS = [
+  "付喪神","ムーンビースト","ビースト","モンスター","落とし子","幽霊","亡霊","妖怪",
+  "悪魔","ゾンビ","ゴースト","化け物","化物","人形","ロボット","アンドロイド",
+  "スライム","ゴブリン","オーク","トロール","ヴァンパイア","吸血鬼","狼男","ミイラ",
+  "スケルトン","ドラゴン","邪神","女神","男神","死神","疫病神","神様","精霊","妖精",
+  "怪物","魔物","魔獣","神獣","幻獣","亡者","屍","骸骨","石像","銅像","機械"
+];
+var RELATION_SUFFIXES = [
+  "祖父","祖母","おじいちゃん","おばあちゃん","父","母","兄","姉","弟","妹",
+  "息子","娘","夫","妻","友人","知人","上司","部下","同僚","先生","師匠","弟子",
+  "恋人","彼氏","彼女","子供","子ども","親","家族","親戚","叔父","叔母","伯父","伯母"
+];
+
+/* Returns a reason string when the speaker looks non-person / system, else null. */
+function autoExcludeReason(rawName) {
+  var name = normalizeName(rawName);
+  if (!name) return "名前なし";
+  var upper = name.toUpperCase().replace(/[ＫＧＭＰ]/g, function (c) {
+    return { "Ｋ": "K", "Ｇ": "G", "Ｍ": "M", "Ｐ": "P" }[c];
+  });
+  if (upper === "KP" || upper === "GM" || upper === "DM" ||
+      upper === "SYSTEM" || name === "システム" || upper === "CCFOLIA") {
+    return "進行・システム";
+  }
+  if (/^[?？!！・…\-ー~〜\s]+$/.test(name)) return "不明な発言者";
+  if (/[{}]/.test(name)) return "文章・説明らしい名前";
+  if (/^[●◆■▲★☆◎○◇□△※#＃]/.test(name)) return "見出し";
+  if (/^第[0-9０-９一二三四五六七八九十百]+[話章幕節編部]/.test(name) ||
+      /^(プロローグ|エピローグ|序章|終章|前編|後編|最終話|次回)/.test(name)) {
+    return "章タイトル";
+  }
+  if (/[、。！？…]/.test(name) || /――|—/.test(name)) return "文章・説明らしい名前";
+  /* "名前 / よみがな" style is a person name, even if the reading contains は etc. */
+  var slashParts = name.split(/\s*[\/／]\s*/);
+  if (slashParts.length === 2 && slashParts[0] && slashParts[1] &&
+      slashParts[0].length <= 10 && slashParts[1].length <= 10 &&
+      !/[、。！？{}]/.test(name)) {
+    return null;
+  }
+  for (var i = 0; i < NONHUMAN_WORDS.length; i++) {
+    if (name.indexOf(NONHUMAN_WORDS[i]) !== -1) return "人間じゃないもの";
+  }
+  if (ROLE_WORDS.indexOf(name) !== -1) return "役職・立場の呼び方";
+  for (var j = 0; j < ROLE_WORDS.length; j++) {
+    var w = ROLE_WORDS[j];
+    if (w.length >= 2 && name.indexOf(w) === 0 && name.length > w.length && name.length <= w.length + 2) {
+      return "役職・立場の呼び方";
+    }
+  }
+  if (/(員|長|師)$/.test(name) && name.length >= 2) return "役職・立場の呼び方";
+  var rel = name.match(/の([^の]+)$/);
+  if (rel && RELATION_SUFFIXES.indexOf(rel[1]) !== -1) return "関係の呼び方";
+  if (/[0-9０-９]+$/.test(name) && name.length >= 2) return "番号付きの名前";
+  if (name.length >= 11) return "文章・説明らしい名前";
+  if (name.length >= 6 && /[がを]/.test(name)) return "文章・説明らしい名前";
+  if (name.length >= 3 && /[はがをにへともで]$/.test(name)) return "文章・説明らしい名前";
+  return null;
+}
+
+/* Suggest a merge target for an alias, or null. counts: {name: count} */
+function suggestMerge(name, counts) {
+  var n = normalizeName(name);
+  if (!n) return null;
+  if (/^[tTｔＴ]/.test(n)) {
+    var rest = n.slice(1).trim();
+    if (rest && counts[rest] != null && rest !== n) return rest;
+  }
+  var parts = n.split(/[\s　\/／・]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    var last = parts[parts.length - 1];
+    if (last !== n && counts[last] != null && counts[last] > (counts[n] || 0)) return last;
+  }
+  return null;
+}
+
+var DICE_RE = /(\d+\s*[dD]\s*\d+|CCB?\s*<=|choice|成功|失敗|クリティカル|ファンブル|決定的成功|致命的失敗|スペシャル)/i;
+function isDiceLike(body) {
+  return DICE_RE.test(String(body || ""));
+}
+function isEmptyBody(body) {
+  return String(body || "").replace(/[\s　]/g, "") === "";
+}
+
+/* ---- parsers: each returns [{tab, name, body, color}] ---- */
+
+function parseHtmlLog(text) {
+  var entries = [];
+  if (typeof DOMParser !== "undefined") {
+    var doc = new DOMParser().parseFromString(text, "text/html");
+    var ps = doc.querySelectorAll("p");
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      var spans = [];
+      for (var k = 0; k < p.children.length; k++) {
+        if (p.children[k].tagName === "SPAN") spans.push(p.children[k]);
+      }
+      if (spans.length < 2) continue;
+      var tabM = spans[0].textContent.match(/\[([^\]]*)\]/);
+      if (!tabM) continue;
+      var colorM = (p.getAttribute("style") || "").match(/color\s*:\s*([^;]+)/i);
+      entries.push({
+        tab: tabM[1].trim(),
+        name: normalizeName(spans[1].textContent),
+        body: spans.length >= 3 ? spans[2].textContent : "",
+        color: colorM ? colorM[1].trim() : ""
+      });
+    }
+    if (entries.length) return entries;
+  }
+  /* regex fallback (also used outside the browser) */
+  var pRe = /<p\b([^>]*)>([\s\S]*?)<\/p>/gi, m;
+  while ((m = pRe.exec(text)) !== null) {
+    var colorM2 = m[1].match(/color\s*:\s*([^;"]+)/i);
+    var spanRe = /<span[^>]*>([\s\S]*?)<\/span>/gi, s, spans2 = [];
+    while ((s = spanRe.exec(m[2])) !== null) spans2.push(s[1]);
+    if (spans2.length < 2) continue;
+    var strip = function (h) {
+      return h.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")
+        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    };
+    var tabM2 = strip(spans2[0]).match(/\[([^\]]*)\]/);
+    if (!tabM2) continue;
+    entries.push({
+      tab: tabM2[1].trim(),
+      name: normalizeName(strip(spans2[1])),
+      body: spans2.length >= 3 ? strip(spans2[2]) : "",
+      color: colorM2 ? colorM2[1].trim() : ""
+    });
+  }
+  return entries;
+}
+
+function pickKey(obj, keys) {
+  for (var i = 0; i < keys.length; i++) {
+    if (obj[keys[i]] != null && obj[keys[i]] !== "") return obj[keys[i]];
+  }
+  return "";
+}
+function entriesFromJsonValue(value, depth) {
+  if (depth > 4 || value == null) return null;
+  if (Array.isArray(value)) {
+    var out = [];
+    for (var i = 0; i < value.length; i++) {
+      var it = value[i];
+      if (it && typeof it === "object") {
+        var name = pickKey(it, ["name", "speaker", "character", "characterName", "from", "user", "author"]);
+        var body = pickKey(it, ["text", "body", "message", "content", "msg"]);
+        if (name !== "" || body !== "") {
+          out.push({
+            tab: String(pickKey(it, ["tab", "channel", "room", "channelName", "tabName"]) || "main"),
+            name: normalizeName(name),
+            body: String(body == null ? "" : body),
+            color: String(pickKey(it, ["color", "colour"]) || "")
+          });
+        }
+      }
+    }
+    return out.length ? out : null;
+  }
+  if (typeof value === "object") {
+    var preferred = ["messages", "logs", "log", "entries", "chat", "data"];
+    for (var a = 0; a < preferred.length; a++) {
+      if (value[preferred[a]] != null) {
+        var r = entriesFromJsonValue(value[preferred[a]], depth + 1);
+        if (r) return r;
+      }
+    }
+    var keys = Object.keys(value);
+    for (var b = 0; b < keys.length; b++) {
+      var r2 = entriesFromJsonValue(value[keys[b]], depth + 1);
+      if (r2) return r2;
+    }
+  }
+  return null;
+}
+function parseJsonLog(text) {
+  try {
+    return entriesFromJsonValue(JSON.parse(text), 0) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function parseTextLog(text) {
+  var entries = [];
+  var lines = String(text).split(/\r?\n/);
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var m = line.match(/^\s*\[([^\]]+)\]\s*(.+?)\s*[:：]\s?(.*)$/);
+    if (m) {
+      entries.push({ tab: m[1].trim(), name: normalizeName(m[2]), body: m[3], color: "" });
+      continue;
+    }
+    var m2 = line.match(/^([^\s:：][^:：]{0,23}?)\s*[:：]\s(.*)$/);
+    if (m2 && !/^\s/.test(line)) {
+      entries.push({ tab: "main", name: normalizeName(m2[1]), body: m2[2], color: "" });
+      continue;
+    }
+    if (entries.length && line.trim() !== "") {
+      entries[entries.length - 1].body += "\n" + line;
+    }
+  }
+  return entries;
+}
+
+function parseLogText(text) {
+  var t = String(text || "").replace(/^﻿/, "");
+  var head = t.trimStart().slice(0, 200);
+  if (head.charAt(0) === "<") {
+    var html = parseHtmlLog(t);
+    if (html.length) return html;
+  }
+  if (head.charAt(0) === "{" || head.charAt(0) === "[") {
+    var json = parseJsonLog(t);
+    if (json.length) return json;
+  }
+  var txt = parseTextLog(t);
+  if (txt.length) return txt;
+  return parseHtmlLog(t);
+}
+
+/* ---- aggregation ---- */
+
+/* Resolve merge chains; returns root name (cycle-safe). */
+function resolveRoot(name, mergeMap) {
+  var seen = {}, cur = name;
+  while (mergeMap[cur] && mergeMap[cur] !== cur && !seen[cur]) {
+    seen[cur] = true;
+    cur = mergeMap[cur];
+  }
+  return cur;
+}
+
+/*
+  entries: [{tab,name,body,color}]
+  opts: {includedSpeakers:Set|null, includedTabs:Set|null, mergeMap:{}, excludeEmpty, excludeDice}
+  Returns {total:[{name,count,percent,color,rank,breakdown:[{tab,count,percent}]}],
+           byTab:{tab:[...]}, grandTotal, tabTotals:{}}
+  breakdown percent is the share of that speaker's own total, and the
+  breakdown counts always sum to the speaker's total count.
+*/
+function aggregate(entries, opts, speakerColors) {
+  opts = opts || {};
+  var mergeMap = opts.mergeMap || {};
+  var totalCounts = {}, tabCounts = {}, grandTotal = 0, tabTotals = {};
+  for (var i = 0; i < entries.length; i++) {
+    var e = entries[i];
+    if (opts.includedTabs && !opts.includedTabs.has(e.tab)) continue;
+    if (opts.excludeEmpty && isEmptyBody(e.body)) continue;
+    if (opts.excludeDice && isDiceLike(e.body)) continue;
+    var root = resolveRoot(e.name, mergeMap);
+    if (opts.includedSpeakers) {
+      if (!opts.includedSpeakers.has(e.name)) continue;
+      if (root !== e.name && !opts.includedSpeakers.has(root)) continue;
+    }
+    totalCounts[root] = (totalCounts[root] || 0) + 1;
+    grandTotal++;
+    if (!tabCounts[e.tab]) { tabCounts[e.tab] = {}; tabTotals[e.tab] = 0; }
+    tabCounts[e.tab][root] = (tabCounts[e.tab][root] || 0) + 1;
+    tabTotals[e.tab]++;
+  }
+  /* per-speaker tab breakdown, built from the same counts as the total */
+  var breakdownMap = {};
+  Object.keys(tabCounts).forEach(function (tab) {
+    Object.keys(tabCounts[tab]).forEach(function (name) {
+      if (!breakdownMap[name]) breakdownMap[name] = [];
+      breakdownMap[name].push({
+        tab: tab,
+        count: tabCounts[tab][name],
+        percent: totalCounts[name] ? (tabCounts[tab][name] / totalCounts[name]) * 100 : 0
+      });
+    });
+  });
+  function toRanking(counts, denom, withBreakdown) {
+    var rows = Object.keys(counts).map(function (name) {
+      var row = {
+        name: name,
+        count: counts[name],
+        percent: denom ? (counts[name] / denom) * 100 : 0,
+        color: (speakerColors && speakerColors[name]) || ""
+      };
+      if (withBreakdown) row.breakdown = breakdownMap[name] || [];
+      return row;
+    });
+    rows.sort(function (a, b) {
+      return b.count - a.count || a.name.localeCompare(b.name, "ja");
+    });
+    var rank = 0, prev = null;
+    rows.forEach(function (row, idx) {
+      if (row.count !== prev) { rank = idx + 1; prev = row.count; }
+      row.rank = rank;
+    });
+    return rows;
+  }
+  var byTab = {};
+  Object.keys(tabCounts).forEach(function (tab) {
+    byTab[tab] = toRanking(tabCounts[tab], tabTotals[tab]);
+  });
+  return {
+    total: toRanking(totalCounts, grandTotal, true),
+    byTab: byTab,
+    grandTotal: grandTotal,
+    tabTotals: tabTotals
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    parseLogText: parseLogText, parseHtmlLog: parseHtmlLog,
+    parseJsonLog: parseJsonLog, parseTextLog: parseTextLog,
+    autoExcludeReason: autoExcludeReason, suggestMerge: suggestMerge,
+    aggregate: aggregate, resolveRoot: resolveRoot,
+    isDiceLike: isDiceLike, isEmptyBody: isEmptyBody, tabLabel: tabLabel,
+    tabKind: tabKind, isDiscardTab: isDiscardTab, isInfoTab: isInfoTab,
+    isDefaultExcludedTab: isDefaultExcludedTab
+  };
+}
+
+/* ============ browser UI ============ */
+if (typeof document !== "undefined" && document.getElementById("dropzone")) {
+  var state = {
+    entries: [],          // all loaded entries
+    files: [],            // file names
+    speakers: {},         // name -> {count, colors:{color:n}, reason, included, mergeTo, suggested}
+    tabs: {},             // tab -> {count, included}
+    tabOrder: []
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var dropzone = $("dropzone"), fileInput = $("fileInput");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function safeColor(c) {
+    return /^#[0-9a-fA-F]{3,8}$/.test(c) || /^rgba?\([\d\s.,%]+\)$/.test(c) ? c : "#f7a8b8";
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  function rebuildIndex() {
+    var prevSpeakers = state.speakers, prevTabs = state.tabs;
+    state.speakers = {}; state.tabs = {}; state.tabOrder = [];
+    state.entries.forEach(function (e) {
+      if (!state.speakers[e.name]) {
+        state.speakers[e.name] = { count: 0, colors: {}, reason: autoExcludeReason(e.name), included: null, mergeTo: null, suggested: null };
+      }
+      var sp = state.speakers[e.name];
+      sp.count++;
+      if (e.color) sp.colors[e.color] = (sp.colors[e.color] || 0) + 1;
+      if (!state.tabs[e.tab]) { state.tabs[e.tab] = { count: 0, included: null }; state.tabOrder.push(e.tab); }
+      state.tabs[e.tab].count++;
+    });
+    var counts = {};
+    Object.keys(state.speakers).forEach(function (n) { counts[n] = state.speakers[n].count; });
+    Object.keys(state.speakers).forEach(function (n) {
+      var sp = state.speakers[n];
+      sp.suggested = suggestMerge(n, counts);
+      var prev = prevSpeakers[n];
+      sp.included = prev && prev.included !== null ? prev.included : !sp.reason;
+      sp.mergeTo = prev && prev.mergeTo !== null ? prev.mergeTo : (sp.suggested || "");
+    });
+    Object.keys(state.tabs).forEach(function (t) {
+      var prev = prevTabs[t];
+      state.tabs[t].included = prev && prev.included !== null ? prev.included : !isDefaultExcludedTab(t);
+    });
+    /* main first, then by count */
+    state.tabOrder.sort(function (a, b) {
+      var rank = function (t) {
+        var k = tabKind(t);
+        return k === "main" ? 0 : k === "other" ? 1 : t === "info" || t === "情報" ? 2 : 3;
+      };
+      return rank(a) - rank(b) || state.tabs[b].count - state.tabs[a].count;
+    });
+  }
+
+  function speakerColor(name) {
+    var sp = state.speakers[name];
+    if (!sp) return "#f7a8b8";
+    var best = "", bestN = 0;
+    Object.keys(sp.colors).forEach(function (c) {
+      if (sp.colors[c] > bestN) { bestN = sp.colors[c]; best = c; }
+    });
+    return safeColor(best);
+  }
+  function speakerColors() {
+    var map = {};
+    Object.keys(state.speakers).forEach(function (n) { map[n] = speakerColor(n); });
+    return map;
+  }
+
+  function currentAggregate() {
+    var includedSpeakers = new Set(), includedTabs = new Set(), mergeMap = {};
+    Object.keys(state.speakers).forEach(function (n) {
+      var sp = state.speakers[n];
+      if (sp.included) includedSpeakers.add(n);
+      var target = normalizeName(sp.mergeTo);
+      if (target && target !== n && state.speakers[target]) mergeMap[n] = target;
+    });
+    state.tabOrder.forEach(function (t) { if (state.tabs[t].included) includedTabs.add(t); });
+    return aggregate(state.entries, {
+      includedSpeakers: includedSpeakers,
+      includedTabs: includedTabs,
+      mergeMap: mergeMap,
+      excludeEmpty: $("optEmpty").checked,
+      excludeDice: $("optDice").checked
+    }, speakerColors());
+  }
+
+  var TAB_COLORS = ["#e97a93", "#5aa7d6", "#5dbb8f", "#e8a13a", "#8e6cc8",
+    "#d96c4f", "#4fb3a9", "#c45b8c", "#7a9e43", "#5b7fc4", "#b07d4f", "#6c8ebf"];
+  function tabColor(tab) {
+    var idx = state.tabOrder.indexOf(tab);
+    return TAB_COLORS[(idx < 0 ? 0 : idx) % TAB_COLORS.length];
+  }
+  /* Breakdown in a stable tab order (main, other, info, then by size). */
+  function orderedBreakdown(row) {
+    var order = {};
+    state.tabOrder.forEach(function (t, i) { order[t] = i; });
+    return (row.breakdown || []).slice().sort(function (a, b) {
+      var oa = order[a.tab] == null ? 999 : order[a.tab];
+      var ob = order[b.tab] == null ? 999 : order[b.tab];
+      return oa - ob || b.count - a.count;
+    });
+  }
+  function breakdownText(row) {
+    return orderedBreakdown(row).map(function (b) {
+      return (b.tab || "（タブ名なし）") + " " + b.count.toLocaleString();
+    }).join(" / ");
+  }
+  /* Ranking for one tab kind (main / other), merging spelling variants. */
+  function kindRanking(agg, kind) {
+    var tabs = state.tabOrder.filter(function (t) {
+      return state.tabs[t].included && tabKind(t) === kind;
+    });
+    var counts = {}, colors = {}, total = 0;
+    tabs.forEach(function (tab) {
+      total += agg.tabTotals[tab] || 0;
+      (agg.byTab[tab] || []).forEach(function (r) {
+        counts[r.name] = (counts[r.name] || 0) + r.count;
+        colors[r.name] = r.color;
+      });
+    });
+    var rows = Object.keys(counts).map(function (name) {
+      return {
+        name: name,
+        count: counts[name],
+        percent: total ? (counts[name] / total) * 100 : 0,
+        color: colors[name] || ""
+      };
+    });
+    rows.sort(function (a, b) {
+      return b.count - a.count || a.name.localeCompare(b.name, "ja");
+    });
+    var rank = 0, prev = null;
+    rows.forEach(function (row, idx) {
+      if (row.count !== prev) { rank = idx + 1; prev = row.count; }
+      row.rank = rank;
+    });
+    return { tabs: tabs, total: total, rows: rows };
+  }
+  function kindDisplay(label, tabs) {
+    var raw = tabs.filter(function (t) { return t !== label; });
+    return raw.length ? label + "（" + raw.join("・") + "）" : label;
+  }
+
+  function rankRowsHtml(rows, showBreakdown) {
+    if (!rows.length) return '<p class="empty-note">数えられる発言がありません。発言者やタブのチェックを見直してみてください。</p>';
+    var max = rows[0].count || 1;
+    return rows.map(function (r) {
+      var color = safeColor(r.color);
+      var w = Math.max(2, Math.round((r.count / max) * 100));
+      var breakdown = "";
+      if (showBreakdown && r.breakdown && r.breakdown.length) {
+        var parts = orderedBreakdown(r);
+        var stack = parts.map(function (b) {
+          return '<span style="width:' + b.percent.toFixed(2) + '%;background:' + tabColor(b.tab) +
+            '" title="' + esc(b.tab || "（タブ名なし）") + " " + b.count.toLocaleString() + '件"></span>';
+        }).join("");
+        var chips = parts.map(function (b) {
+          return '<span class="chip"><span class="cdot" style="background:' + tabColor(b.tab) + '"></span>' +
+            esc(b.tab || "（タブ名なし）") + " <b>" + b.count.toLocaleString() + "</b>" +
+            '<span class="pct">' + b.percent.toFixed(0) + "%</span></span>";
+        }).join("");
+        breakdown = '<div class="breakdown" aria-label="' + esc(r.name || "名前なし") + 'のタブ内訳">' +
+          '<div class="stack" aria-hidden="true">' + stack + "</div>" +
+          '<div class="chips">' + chips + "</div></div>";
+      }
+      return '<div class="rank-row">' +
+        '<div class="rank-num' + (r.rank <= 3 ? " r" + r.rank : "") + '">' + r.rank + '</div>' +
+        '<div class="dot" style="background:' + color + '"></div>' +
+        '<div class="rank-name">' + esc(r.name || "（名前なし）") + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%;background:' + color + '"></div></div>' +
+        '<div class="rank-val"><span class="c">' + r.count.toLocaleString() + '</span><span class="p">' + r.percent.toFixed(1) + '%</span></div>' +
+        breakdown +
+        '</div>';
+    }).join("");
+  }
+
+  var TAB_KIND_SECTIONS = [
+    { kind: "main", label: "メイン", icon: "🎬" },
+    { kind: "other", label: "雑談", icon: "💬" }
+  ];
+  function renderResults() {
+    var agg = currentAggregate();
+    $("totalSub").textContent = "対象の発言 " + agg.grandTotal.toLocaleString() + " 件／" + agg.total.length +
+      " 人（同数は同順位）。各人の下がタブ内訳で、内訳の合計がその人の合計と一致します。";
+    $("totalRank").innerHTML = rankRowsHtml(agg.total, true);
+    /* Per-tab rankings: main and other only. Other tabs live in the
+       total ranking and in each speaker's breakdown above. */
+    var html = "";
+    TAB_KIND_SECTIONS.forEach(function (sec) {
+      var kr = kindRanking(agg, sec.kind);
+      if (!kr.tabs.length) return;
+      var display = kindDisplay(sec.label, kr.tabs);
+      html += '<section class="card" aria-label="' + esc(display) + 'のランキング">' +
+        "<h2>" + sec.icon + " " + esc(display) + "のランキング</h2>" +
+        '<p class="sub">対象の発言 ' + kr.total.toLocaleString() + " 件／" + kr.rows.length + " 人</p>" +
+        '<div class="rank-list">' + rankRowsHtml(kr.rows, false) + "</div></section>";
+    });
+    if (!html) {
+      html = '<section class="card" aria-label="メインと雑談のランキング">' +
+        "<h2>🎬💬 メイン／雑談のランキング</h2>" +
+        '<p class="empty-note">対象がありません。ログにメイン（main）／雑談（other）タブが無いか、タブのチェックが外れています。合計ランキングと各人のタブ内訳には、チェックしたタブがそのまま含まれています。</p></section>';
+    }
+    $("tabRanks").innerHTML = html;
+    return agg;
+  }
+
+  function renderSpeakers() {
+    var names = Object.keys(state.speakers).sort(function (a, b) {
+      return state.speakers[b].count - state.speakers[a].count || a.localeCompare(b, "ja");
+    });
+    var filter = $("speakerSearch").value.trim();
+    var html = "";
+    names.forEach(function (name) {
+      if (filter && name.indexOf(filter) === -1) return;
+      var sp = state.speakers[name];
+      var badges = "";
+      if (sp.reason) badges += '<span class="badge reason">自動で除外：' + esc(sp.reason) + "</span>";
+      if (sp.suggested && normalizeName(sp.mergeTo) === sp.suggested) {
+        badges += '<span class="badge suggest">合算の提案</span>';
+      }
+      html += '<div class="speaker' + (sp.included ? "" : " off") + '" data-name="' + esc(name) + '">' +
+        '<label class="chk"><input type="checkbox" class="sp-check" ' + (sp.included ? "checked" : "") +
+        ' aria-label="' + esc(name || "名前なし") + 'をランキングに入れる" />' +
+        '<span class="dot" style="background:' + speakerColor(name) + '"></span>' +
+        '<span class="sname">' + esc(name || "（名前なし）") + "</span>" +
+        '<span class="scount">' + sp.count.toLocaleString() + " 件</span></label>" +
+        badges +
+        '<span class="merge">合算先 <input type="text" class="sp-merge" list="speakerNames" value="' + esc(sp.mergeTo) +
+        '" placeholder="なし" aria-label="' + esc(name) + 'の合算先" /></span>' +
+        "</div>";
+    });
+    $("speakerList").innerHTML = html || '<p class="empty-note">見つかりませんでした。</p>';
+    $("speakerNames").innerHTML = names.map(function (n) {
+      return '<option value="' + esc(n) + '"></option>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".speaker"), function (row) {
+      var name = row.getAttribute("data-name");
+      row.querySelector(".sp-check").addEventListener("change", function (ev) {
+        state.speakers[name].included = ev.target.checked;
+        row.classList.toggle("off", !ev.target.checked);
+        renderResults();
+      });
+      row.querySelector(".sp-merge").addEventListener("change", function (ev) {
+        state.speakers[name].mergeTo = ev.target.value;
+        renderSpeakers();
+        renderResults();
+      });
+    });
+  }
+
+  function renderTabs() {
+    $("tabList").innerHTML = state.tabOrder.map(function (tab) {
+      var t = state.tabs[tab];
+      var label = TAB_LABELS[tab] ? TAB_LABELS[tab] : tab;
+      var raw = TAB_LABELS[tab] ? '<span class="traw">[' + esc(tab) + "]</span>" : "";
+      var badge = isDiscardTab(tab) ? '<span class="badge reason">初期で除外：捨てるタブ</span>'
+        : isInfoTab(tab) ? '<span class="badge reason">初期で除外：情報タブ</span>' : "";
+      return '<label class="tabitem' + (t.included ? "" : " off") + '" data-tab="' + esc(tab) + '">' +
+        '<input type="checkbox" class="tab-check" ' + (t.included ? "checked" : "") +
+        ' aria-label="タブ「' + esc(tab) + '」を数える" />' +
+        '<span class="tname">' + esc(label) + "</span>" + raw + badge +
+        '<span class="tcount">' + t.count.toLocaleString() + " 件</span></label>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".tabitem"), function (row) {
+      var tab = row.getAttribute("data-tab");
+      row.querySelector(".tab-check").addEventListener("change", function (ev) {
+        state.tabs[tab].included = ev.target.checked;
+        row.classList.toggle("off", !ev.target.checked);
+        renderResults();
+      });
+    });
+  }
+
+  function renderAll() {
+    var has = state.entries.length > 0;
+    $("controls").classList.toggle("hidden", !has);
+    $("results").classList.toggle("hidden", !has);
+    $("clearBtn").classList.toggle("hidden", !has);
+    $("stats").classList.toggle("hidden", !has);
+    $("fileList").classList.toggle("hidden", !has);
+    if (!has) return;
+    var speakerCount = Object.keys(state.speakers).length;
+    var autoExcluded = Object.keys(state.speakers).filter(function (n) { return state.speakers[n].reason; }).length;
+    $("stats").innerHTML =
+      '<div class="stat"><div class="num">' + state.entries.length.toLocaleString() + '</div><div class="lbl">発言（件）</div></div>' +
+      '<div class="stat"><div class="num">' + speakerCount + '</div><div class="lbl">発言者（人）</div></div>' +
+      '<div class="stat"><div class="num">' + state.tabOrder.length + '</div><div class="lbl">タブ（個）</div></div>' +
+      '<div class="stat"><div class="num">' + autoExcluded + '</div><div class="lbl">自動で外した発言者（人）</div></div>';
+    $("fileList").textContent = "読み込み済み：" + state.files.join("、");
+    renderSpeakers();
+    renderTabs();
+    renderResults();
+  }
+
+  function setStatus(msg, isError) {
+    var el = $("status");
+    el.textContent = msg || "";
+    el.className = "status" + (msg ? " show" : "") + (isError ? " error" : "");
+  }
+
+  function addEntries(entries, label) {
+    if (!entries.length) {
+      setStatus("「" + label + "」からは発言を読み取れませんでした。ココフォリアのHTMLログ、JSON、または「[タブ] 名前 : 本文」のテキストか確認してください。", true);
+      return false;
+    }
+    state.entries = state.entries.concat(entries);
+    state.files.push(label + "（" + entries.length.toLocaleString() + "件）");
+    rebuildIndex();
+    setStatus("");
+    renderAll();
+    return true;
+  }
+
+  function readFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var pending = files.length, added = 0;
+    files.forEach(function (file) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          if (addEntries(parseLogText(String(reader.result || "")), file.name)) added++;
+        } catch (e) {
+          setStatus("「" + file.name + "」の読み込みでエラーが起きました。", true);
+        }
+        if (--pending === 0 && added) toast("ログを読み込んだよ 🎀");
+      };
+      reader.onerror = function () {
+        setStatus("「" + file.name + "」を読めませんでした。", true);
+        pending--;
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+  }
+
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  dropzone.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener("change", function () {
+    readFiles(fileInput.files);
+    fileInput.value = "";
+  });
+  ["dragenter", "dragover"].forEach(function (type) {
+    dropzone.addEventListener(type, function (ev) {
+      ev.preventDefault();
+      dropzone.classList.add("dragging");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (type) {
+    dropzone.addEventListener(type, function (ev) {
+      ev.preventDefault();
+      dropzone.classList.remove("dragging");
+    });
+  });
+  dropzone.addEventListener("drop", function (ev) {
+    if (ev.dataTransfer) readFiles(ev.dataTransfer.files);
+  });
+
+  $("clearBtn").addEventListener("click", function () {
+    state.entries = []; state.files = []; state.speakers = {}; state.tabs = {}; state.tabOrder = [];
+    setStatus("");
+    renderAll();
+    toast("読み込んだログを消したよ");
+  });
+
+  $("includeAllBtn").addEventListener("click", function () {
+    Object.keys(state.speakers).forEach(function (n) { state.speakers[n].included = true; });
+    renderSpeakers(); renderResults();
+  });
+  $("autoBtn").addEventListener("click", function () {
+    Object.keys(state.speakers).forEach(function (n) {
+      var sp = state.speakers[n];
+      sp.included = !sp.reason;
+      sp.mergeTo = sp.suggested || "";
+    });
+    renderSpeakers(); renderResults();
+  });
+  $("tabsAllBtn").addEventListener("click", function () {
+    state.tabOrder.forEach(function (t) { state.tabs[t].included = true; });
+    renderTabs(); renderResults();
+  });
+  $("tabsMainBtn").addEventListener("click", function () {
+    state.tabOrder.forEach(function (t) { state.tabs[t].included = tabKind(t) === "main"; });
+    renderTabs(); renderResults();
+  });
+  $("speakerSearch").addEventListener("input", renderSpeakers);
+  $("optEmpty").addEventListener("change", renderResults);
+  $("optDice").addEventListener("change", renderResults);
+
+  /* ---- sample (dummy data only) ---- */
+  $("sampleBtn").addEventListener("click", function () {
+    var plan = [
+      /* tab, name, count, color, body */
+      ["main", "さくら", 42, "#f28bb4", "今日もよろしくね！"],
+      ["main", "ゆき", 35, "#5aa7d6", "うん、行こう"],
+      ["main", "はる", 35, "#5dbb8f", "了解！"],
+      ["main", "そら", 18, "#f6c453", "まかせて"],
+      ["main", "KP", 60, "#888888", "では、場面を移ります"],
+      ["main", "system", 12, "#aaaaaa", "ダイス結果"],
+      ["main", "ムーンビースト", 6, "#8e6cc8", "グルルル……"],
+      ["main", "tさくら", 5, "#f28bb4", "（さくらの別名義）"],
+      ["main", "佐藤 さくら", 3, "#f28bb4", "（フルネーム表記）"],
+      ["main", "さくら", 4, "#f28bb4", "CCB<=70 【目星】 (1D100<=70) ＞ 42 ＞ 成功"],
+      ["main", "ゆき", 2, "#5aa7d6", ""],
+      ["other", "さくら", 15, "#f28bb4", "雑談たのしい"],
+      ["other", "ゆき", 20, "#5aa7d6", "わかる"],
+      ["other", "はる", 9, "#5dbb8f", "ねむい"],
+      ["other", "そら", 11, "#f6c453", "おやつ食べたい"],
+      ["HO1", "さくら", 8, "#f28bb4", "秘匿の相談"],
+      ["HO1", "KP", 10, "#888888", "秘匿情報です"],
+      ["info", "KP", 3, "#888888", "情報メモ"],
+      ["info", "さくら", 2, "#f28bb4", "メモしたよ"],
+      ["おはらい", "はる", 7, "#5dbb8f", "捨てるタブの発言（初期で除外）"],
+      ["おはらい", "そら", 4, "#f6c453", "ここは数えない"]
+    ];
+    var entries = [];
+    plan.forEach(function (row) {
+      for (var i = 0; i < row[2]; i++) {
+        entries.push({ tab: row[0], name: row[1], body: row[4], color: row[3] });
+      }
+    });
+    /* shuffle a little so it feels like a log */
+    entries.sort(function () { return Math.random() - 0.5; });
+    addEntries(entries, "サンプル（ダミー）");
+    toast("サンプルを読み込んだよ 🌸");
+  });
+
+  /* ---- export ---- */
+  function mdCell(s) {
+    return String(s == null ? "" : s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  }
+  function markdown() {
+    var agg = currentAggregate();
+    var lines = ["# 発言数ランキング", "", "## 合計（" + agg.grandTotal.toLocaleString() + "件）", "",
+      "| 順位 | 発言者 | 発言数 | 割合 | タブ内訳 |", "| ---: | --- | ---: | ---: | --- |"];
+    agg.total.forEach(function (r) {
+      lines.push("| " + r.rank + " | " + mdCell(r.name) + " | " + r.count + " | " +
+        r.percent.toFixed(1) + "% | " + mdCell(breakdownText(r)) + " |");
+    });
+    TAB_KIND_SECTIONS.forEach(function (sec) {
+      var kr = kindRanking(agg, sec.kind);
+      if (!kr.tabs.length) return;
+      lines.push("", "## " + kindDisplay(sec.label, kr.tabs) + "（" + kr.total.toLocaleString() + "件）", "",
+        "| 順位 | 発言者 | 発言数 | 割合 |", "| ---: | --- | ---: | ---: |");
+      kr.rows.forEach(function (r) {
+        lines.push("| " + r.rank + " | " + mdCell(r.name) + " | " + r.count + " | " + r.percent.toFixed(1) + "% |");
+      });
+    });
+    return lines.join("\n");
+  }
+  $("copyMdBtn").addEventListener("click", function () {
+    var text = markdown();
+    function done() { toast("Markdownをコピーしたよ 📋"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* noop */ }
+    document.body.removeChild(ta);
+  }
+  $("csvBtn").addEventListener("click", function () {
+    var agg = currentAggregate();
+    var cell = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var lines = [["区分", "タブ", "順位", "発言者", "発言数", "割合(%)", "タブ内訳"].map(cell).join(",")];
+    agg.total.forEach(function (r) {
+      lines.push(["合計", "", r.rank, r.name, r.count, r.percent.toFixed(1), breakdownText(r)].map(cell).join(","));
+    });
+    /* one row per speaker x tab; 割合 is the share of that speaker's total */
+    agg.total.forEach(function (r) {
+      orderedBreakdown(r).forEach(function (b) {
+        lines.push(["発言者別内訳", b.tab, r.rank, r.name, b.count, b.percent.toFixed(1), ""].map(cell).join(","));
+      });
+    });
+    TAB_KIND_SECTIONS.forEach(function (sec) {
+      var kr = kindRanking(agg, sec.kind);
+      if (!kr.tabs.length) return;
+      kr.rows.forEach(function (r) {
+        lines.push(["タブ別", kindDisplay(sec.label, kr.tabs), r.rank, r.name, r.count, r.percent.toFixed(1), ""].map(cell).join(","));
+      });
+    });
+    var blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "発言数ランキング.csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("CSVを保存したよ 💾");
+  });
+}
+</script>
+</body>
+</html>
